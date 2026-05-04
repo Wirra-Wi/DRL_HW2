@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliff Walking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Cliff Walking：Q-learning vs SARSA</h1>
+        <p>本網頁演示自訂網格大小的 Cliff Walking 環境，並比較 Q-learning 與 SARSA 在相同參數下的學習行為、收斂速度與策略差異。</p>
+    </header>
+    <main>
+        <section class="controls">
+            <div class="panel">
+                <h2>環境與訓練設定</h2>
+                <div class="control-row">
+                    <label>網格尺寸</label>
+                    <input id="envRows" type="number" min="4" max="20" step="1" value="4" aria-label="環境列數">
+                    <span>×</span>
+                    <input id="envCols" type="number" min="4" max="30" step="1" value="12" aria-label="環境欄數">
+                </div>
+                <div class="control-row note-row">
+                    <span class="note">最小 4×4，最大 20×30。起點固定左下，終點固定右下，底部中段為懸崖。</span>
+                </div>
+                <div class="control-row">
+                    <label>回合數</label>
+                    <input id="episodes" type="number" min="100" max="5000" step="100" value="500">
+                </div>
+                <div class="control-row">
+                    <label>ε (epsilon)</label>
+                    <input id="epsilon" type="number" min="0" max="1" step="0.01" value="0.1">
+                </div>
+                <div class="control-row">
+                    <label>α (learning rate)</label>
+                    <input id="alpha" type="number" min="0" max="1" step="0.01" value="0.1">
+                </div>
+                <div class="control-row">
+                    <label>γ (discount)</label>
+                    <input id="gamma" type="number" min="0" max="1" step="0.01" value="0.9">
+                </div>
+                <div class="action-buttons">
+                    <button id="trainBoth">同時訓練並比較</button>
+                </div>
+            </div>
+            <div class="panel summary-panel">
+                <h2>訓練結果摘要</h2>
+                <div id="summary" class="summary-text">
+                    按下按鈕開始訓練，訓練結果與收斂比較會顯示於下方圖表與路徑視覺化區域。
+                </div>
+            </div>
+        </section>
+        <section class="charts">
+            <div class="chart-card">
+                <h2>累積獎勵曲線</h2>
+                <canvas id="rewardChart" aria-label="累積獎勵曲線圖"></canvas>
+            </div>
+            <div class="chart-card">
+                <h2>移動平均獎勵</h2>
+                <canvas id="smoothChart" aria-label="移動平均獎勵圖"></canvas>
+            </div>
+        </section>
+        <section class="grid-section">
+            <div class="grid-panels">
+                <div class="panel">
+                    <h2>Q-learning 策略與路徑</h2>
+                    <div id="gridQ"></div>
+                </div>
+                <div class="panel">
+                    <h2>SARSA 策略與路徑</h2>
+                    <div id="gridS"></div>
+                </div>
+            </div>
+            <div class="legend">
+                <span class="legend-item start">S 起點</span>
+                <span class="legend-item goal">G 終點</span>
+                <span class="legend-item cliff">懸崖</span>
+                <span class="legend-item path">學習路徑</span>
+            </div>
+        </section>
+        <section class="analysis-panel">
+            <h2>理論比較與結論</h2>
+            <div id="analysis">
+                <p><strong>Q-learning</strong> 是離策略（Off-policy）方法，更新時使用下一狀態的最優可能行動，因此它嘗試收斂到理論最優策略，但在探索含隨機性的環境中可能較為冒險。</p>
+                <p><strong>SARSA</strong> 是同策略（On-policy）方法，更新時使用實際採取的下一個行動，因此它會反映 ε-greedy 探索策略，通常更安全、收斂更平滑。</p>
+                <p>本實驗中，若使用相同參數，通常可觀察到：Q-learning 的累積獎勵極限值更高，但訓練過程波動較大；SARSA 穩定性較佳，較少傾向冒險性路徑。</p>
+                <p>適用情境：</p>
+                <ul>
+                    <li>若希望追求理論最優策略，且能容忍更多風險，優先選擇 Q-learning。</li>
+                    <li>若環境中探索有高懲罰風險（如 Cliff Walking）且希望策略更安全，則 SARSA 更合適。</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/script_clean.js') }}"></script>
+</body>
+</html>
